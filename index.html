@@ -2,142 +2,232 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MindCurator — Client Dashboard</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(160deg,#0b1d3a,#12294f 55%,#0a1526);color:#e8edf5;min-height:100vh}
-header{padding:20px;text-align:center}header .brand{letter-spacing:.35em;font-size:12px;color:#c9a86a}header h1{margin:6px 0 2px;font-size:23px}header p{margin:0;font-size:13px;opacity:.75}
-main{max-width:1020px;margin:0 auto;padding:16px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f7f7f5;color:#191919}
+header{background:#fff;border-bottom:1px solid #e5e5e0;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header .brand{font-weight:800;letter-spacing:.12em;font-size:14px}header .brand span{color:#0b5c2e}
+header small{color:#777}
+main{max-width:980px;margin:0 auto;padding:18px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
-.stat{background:rgba(255,255,255,.07);border:1px solid rgba(201,168,106,.35);border-radius:12px;padding:14px;text-align:center}.stat b{font-size:22px;display:block;color:#c9a86a}
-.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;margin-bottom:14px}
-.clientrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.09)}.clientrow:last-child{border:0}
-button{cursor:pointer;border:1px solid #c9a86a;background:transparent;color:#e8edf5;border-radius:9px;padding:9px 15px;font-size:14px}
-button.gold{background:#c9a86a;color:#0b1d3a;border-color:#c9a86a;font-weight:700}button:disabled{opacity:.35;cursor:not-allowed}
-input,textarea{width:100%;padding:9px;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:rgba(255,255,255,.06);color:#fff;font-size:14px;margin:4px 0 10px}
+.stat{background:#fff;border:1px solid #e5e5e0;border-radius:12px;padding:14px;text-align:center}.stat b{font-size:22px;display:block;color:#0b5c2e}
+.card{background:#fff;border:1px solid #e5e5e0;border-radius:12px;padding:16px;margin-bottom:14px}
+.clientrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #eee}.clientrow:last-child{border:0}
+button{cursor:pointer;border:1px solid #d4d4ce;background:#fff;color:#191919;border-radius:8px;padding:9px 15px;font-size:14px}
+button.main{background:#0b5c2e;color:#fff;border-color:#0b5c2e;font-weight:600}button:disabled{opacity:.35;cursor:not-allowed}
+.bar{height:7px;background:#eee;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#0b5c2e}
 .docgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(max-width:700px){.docgrid{grid-template-columns:1fr}}
-.doccard{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:16px}
-.doccard h3{margin:0 0 4px}.pill{font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.12)}.pill.done{background:#14532d;color:#bbf7d0}.pill.part{background:#713f12;color:#fde68a}
-.bar{height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#c9a86a}
-.a4{background:#fdfcf9;color:#1a1a1a;border-radius:4px;padding:48px 50px;box-shadow:0 18px 50px rgba(0,0,0,.45);font-family:Georgia,serif;line-height:1.7;font-size:14.5px;margin-top:14px}
-@media(max-width:640px){.a4{padding:28px 18px}}
-.a4 h1{font-size:20px;text-align:center;letter-spacing:.1em;margin:0}.a4 h3{margin:18px 0 2px;font-size:14.5px}.a4 p{margin:5px 0;text-align:justify}.rule{border-top:3px double #1a1a1a;margin:10px 0 16px}
-.a4 table{width:100%;border-collapse:collapse;margin:10px 0}.a4 td,.a4 th{border:1px solid #bbb;padding:7px;text-align:left}.a4 input{width:auto;border:0;border-bottom:1px solid #999;background:transparent;color:#1a1a1a;font-family:inherit;margin:0;padding:1px 4px}
-.a4 input.num{width:110px;text-align:right}
-.sigblocks{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:30px}@media(max-width:640px){.sigblocks{grid-template-columns:1fr}}
-.sigline{border-bottom:1.5px solid #1a1a1a;min-height:56px;display:flex;align-items:flex-end;padding:4px 2px;cursor:pointer}.sigline.done{cursor:default}
-.sigimg{font-family:"Brush Script MT","Segoe Script",cursive;font-size:29px;line-height:1}.sigcap{font-size:12.5px;margin-top:6px}
-.signpanel{background:#fff7ed;border:2px solid #c9a86a;border-radius:10px;padding:15px;margin-top:12px;font-family:system-ui}.signpanel input{width:100%;background:#fff;color:#1a1a1a;border:1px solid #ccc}.signpanel button{color:#1a1a1a;border-color:#bbb}.signpanel button.gold{color:#0b1d3a}
+.doccard{background:#fff;border:1px solid #e5e5e0;border-radius:12px;padding:16px}.doccard h3{margin:0 0 4px;font-size:15px}
+.pill{font-size:12px;padding:3px 10px;border-radius:99px;background:#f0f0ec;color:#555}.pill.done{background:#e3f2e7;color:#0b5c2e}.pill.part{background:#fdf3d8;color:#7a5b00}
+.hash{font-family:monospace;font-size:11px;word-break:break-all;background:#f5f5f2;padding:9px;border-radius:8px}
+.hidden{display:none}small{color:#777}
+/* ===== shared document / signing ===== */
+.docpage{margin-top:14px;box-shadow:0 8px 30px rgba(0,0,0,.10)}
+.sigblocks{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}@media(max-width:640px){.sigblocks{grid-template-columns:1fr}}
+.sigline{min-height:54px;display:flex;align-items:flex-end;padding:4px 2px;cursor:pointer}
+.sigimg{font-family:"Brush Script MT","Segoe Script",cursive;font-size:29px;line-height:1}
+.signpanel{background:#fff;border:2px solid #0b5c2e;border-radius:10px;padding:15px;margin-top:12px;font-family:system-ui;color:#191919;text-align:left}
+.signpanel input{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;font-size:14px;margin:4px 0 10px;background:#fff;color:#191919}
 canvas#pad{border:1px solid #ccc;border-radius:8px;width:100%;height:165px;touch-action:none;background:#fff}
-.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button.on{background:#0b1d3a;color:#fff}
-.sealbox{border:2px solid #14532d;color:#14532d;border-radius:8px;padding:11px;text-align:center;font-family:system-ui;font-size:13.5px;margin-top:20px;background:#f0fdf4}
-.hash{font-family:monospace;font-size:11px;word-break:break-all;background:rgba(255,255,255,.07);padding:10px;border-radius:8px}
-.hidden{display:none}small{opacity:.75}
-@media print{body{background:#fff}header,.noprint,.signpanel,.noexp{display:none!important}main{padding:0}.a4{box-shadow:none;padding:10px}}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button.on{background:#191919;color:#fff}
+.sealbox{border:2px solid #0b5c2e;color:#0b5c2e;border-radius:8px;padding:11px;text-align:center;font-family:system-ui;font-size:13.5px;margin-top:20px;background:#eef7f0}
+/* ===== DOC 1 · PROPOSAL — green/cream design (export image) ===== */
+.prop{background:#0b5c2e;padding:14px}
+.prop .in{background:#fdf8ec;color:#14231a;padding:34px 36px;font-family:Arial,sans-serif}
+@media(max-width:640px){.prop .in{padding:22px 16px}}
+.checker{height:16px;background:repeating-conic-gradient(#fdf8ec 0% 25%,transparent 0% 50%) 0 0/22px 22px;opacity:.9;margin:-14px -14px 14px}
+.checker.b{margin:14px -14px -14px}
+.prop .brandrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:0}
+.prop .logo{font-weight:900;font-size:19px;line-height:1.15;letter-spacing:.02em}.prop .logo small{display:block;font-size:10px;letter-spacing:.3em}
+.prop .side{font-size:12.5px;border-left:2px solid #14231a;padding-left:12px}
+.prop h1{font-size:34px;font-weight:900;margin:18px 0 2px;line-height:1.05}.prop h1 span{color:#0b5c2e;display:block}
+.prop .sub{font-size:16px;margin-bottom:16px}
+.prop .meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;border-top:1.5px solid #14231a;border-bottom:1.5px solid #14231a;padding:12px 2px;font-size:13.5px}
+@media(max-width:640px){.prop .meta{grid-template-columns:1fr}}
+.prop .lab{display:inline-block;background:#d9e8c9;color:#0b5c2e;font-weight:800;font-size:13px;letter-spacing:.06em;padding:5px 14px;border-radius:99px;margin:18px 0 8px}
+.prop p{font-size:13.5px;line-height:1.55;margin:4px 0}
+.prop .cols{display:grid;grid-template-columns:1fr 1fr;gap:8px 30px}@media(max-width:640px){.prop .cols{grid-template-columns:1fr}}
+.prop ul{list-style:none;padding:0;margin:4px 0;font-size:13.5px;line-height:1.75}
+.prop .ok li:before{content:"✔ ";color:#0b5c2e;font-weight:900}.prop .no li:before{content:"✘ ";color:#0b5c2e;font-weight:900}
+.prop .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:640px){.prop .steps{grid-template-columns:repeat(2,1fr)}}
+.prop .step{background:#e7efdb;border-radius:10px;padding:12px 8px;text-align:center;font-size:12.5px}
+.prop .pricebox{background:#0b5c2e;color:#fff;border-radius:12px;padding:16px 20px;display:flex;gap:18px;align-items:center}.prop .pricebox b{font-size:30px}
+.prop table{width:100%;border-collapse:collapse;font-size:13.5px}.prop td,.prop th{border:1px solid #cfd8c2;padding:7px 10px;text-align:left}.prop tr.tot td{background:#e7efdb;font-weight:800}
+.prop .sigline{border-bottom:1.5px solid #14231a}.prop .sigcap{font-size:12px;margin-top:5px}
+.prop .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1.5px solid #14231a;margin-top:22px;padding-top:10px;font-size:12.5px}
+/* ===== DOC 3 · INVOICE — elegant design (export image) ===== */
+.inv{background:#f6f2ea;color:#111;padding:44px 46px;font-family:Georgia,serif}
+@media(max-width:640px){.inv{padding:26px 18px}}
+.inv h1{font-size:64px;margin:0;font-weight:700;letter-spacing:-.01em}.inv h1 i{font-size:20px;vertical-align:top}
+.inv .to{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:-38px}
+.inv .script{font-family:"Brush Script MT","Segoe Script",cursive;font-size:36px}
+.inv .meta{font-size:13px;line-height:1.7;margin:18px 0 26px;font-variant:small-caps;letter-spacing:.04em}
+.inv table{width:100%;border-collapse:collapse;font-size:15px}.inv th{font-variant:small-caps;letter-spacing:.06em;text-align:left;border-bottom:1.5px solid #111;padding:8px 4px}.inv td{padding:11px 4px;border-bottom:1px solid #ddd6c8}
+.inv td.a,.inv th.a{text-align:right}
+.inv .tot{font-weight:700;border-top:1.5px solid #111;border-bottom:3px double #111}
+.inv .thanks{font-family:"Brush Script MT","Segoe Script",cursive;font-size:38px;margin:30px 0 8px}
+.inv .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:13.5px;line-height:1.7}@media(max-width:640px){.inv .cols{grid-template-columns:1fr}}
+.inv .sigline{border-bottom:1.5px solid #111}.inv .sigcap{font-size:12px;margin-top:5px;font-family:system-ui}
+.inv .foot{text-align:center;letter-spacing:.45em;font-weight:700;margin-top:34px;font-size:15px}
+/* ===== DOCS 2 & 4 · FORMAL — PDF design ===== */
+.formal{background:#fff;color:#222;padding:42px 46px;font-family:Georgia,serif;line-height:1.65;font-size:14px}
+@media(max-width:640px){.formal{padding:26px 18px}}
+.formal .head{display:flex;justify-content:space-between;font-family:Arial;font-size:11px;letter-spacing:.14em;border-bottom:2px solid #222;padding-bottom:8px}
+.formal h1{font-size:25px;letter-spacing:.04em;margin:20px 0 4px;font-family:Arial}
+.formal h3{font-size:14.5px;margin:16px 0 2px}.formal p{margin:5px 0;text-align:justify}
+.formal .meta{font-size:13.5px;line-height:1.8;margin:10px 0}
+.formal table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}.formal td,.formal th{border:1px solid #bbb;padding:7px 10px;text-align:left;vertical-align:top}
+.formal .sigbox{border:1px solid #bbb;padding:14px}.formal .sigline{border-bottom:1px solid #999}.formal .sigcap{font-size:12px;margin-top:5px;font-family:system-ui}
+.formal .foot{display:flex;justify-content:space-between;font-family:Arial;font-size:10.5px;color:#555;border-top:1px solid #bbb;margin-top:26px;padding-top:8px}
+@media print{body{background:#fff}header,.noprint,.signpanel,.noexp{display:none!important}main{padding:0;max-width:none}.docpage{box-shadow:none;margin:0}@page{margin:10mm}}
 </style></head><body>
-<header><div class="brand">MindCurator Studio</div><h1>Client Dashboard</h1><p>Every client. Four documents. Live signing. One place.</p></header>
+<header><div class="brand">MINDCURATOR <span>STUDIO®</span></div><small>Client Dashboard — 4 documents per client · live signing</small></header>
 <main>
-<div id="dashView"></div>
-<div id="clientView" class="hidden"></div>
-<div id="docView" class="hidden"></div>
+<div id="dashView"></div><div id="clientView" class="hidden"></div><div id="docView" class="hidden"></div>
 </main>
 <script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
 <script>
-const KEY='mc_dash_v1';
+const KEY='mc_dash_v2';
 const DOCTYPES=[
- {id:'initial',n:'1 · Initial Document',t:'Project Brief & Proposal Acceptance',desc:'Scope, pages, goals and timeline — client confirms before work begins.'},
- {id:'agreement',n:'2 · Agreement Document',t:'Service Agreement',desc:'The formal contract — payment, IP, terms — signed by both parties.'},
- {id:'invoice',n:'3 · Invoice Document',t:'Tax Invoice',desc:'Itemised invoice, 50/50 payment — client signs acknowledgement.'},
- {id:'handover',n:'4 · Handover Document',t:'Delivery & Handover Certificate',desc:'Everything delivered and handed over — client signs acceptance.'}];
+ {id:'initial',n:'1 · Initial Document',t:'Project Brief & Proposal',desc:'Scope, included / not included, timeline and price — client approves.'},
+ {id:'agreement',n:'2 · Agreement Document',t:'Sales Agreement',desc:'The formal contract, 15 clauses — signed by both parties.'},
+ {id:'invoice',n:'3 · Invoice Document',t:'Invoice',desc:'Itemised invoice with payment schedule — client signs acknowledgement.'},
+ {id:'handover',n:'4 · Handover Document',t:'Website Handover & Acceptance',desc:'Checklist, access provided, final payment — client signs acceptance.'}];
 let DB=JSON.parse(localStorage.getItem(KEY)||'null');
 if(!DB){DB={clients:[
- {id:'c1',name:'Café Aroma',biz:'Café Aroma, Hyderabad',email:'',phone:'',project:'Business Website — 5 pages',amount:15000,docs:{}},
- {id:'c2',name:'Lotus Yoga',biz:'Lotus Yoga Studio',email:'',phone:'',project:'Studio Website — 6 pages',amount:15000,docs:{}}]};saveDB()}
+ {id:'c1',seq:1,name:'George',biz:'Clean n Easy Luxury Detail Shop',location:'Rosharon, Texas, USA',email:'',phone:'',project:'Premium Website',amount:500,cur:'USD'}]};saveDB()}
 function saveDB(){localStorage.setItem(KEY,JSON.stringify(DB))}
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function docState(c,dt){const d=c.docs[dt];if(!d||!d.sigs)return 'Not started';if(d.sigs.You&&d.sigs.Client)return 'Signed ✓';if(d.sigs.You||d.sigs.Client)return 'Partially signed';return 'Not started'}
+function money(c,n){return c.cur+' '+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function items(c){return [['Custom Website Design & Development',Math.round(c.amount*.7)],['Website Content & SEO Optimisation',Math.round(c.amount*.2)],['Website Testing, Deployment & Launch',c.amount-Math.round(c.amount*.7)-Math.round(c.amount*.2)]]}
+function todayStr(){return new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'})}
+function docState(c,dt){const d=c.docs&&c.docs[dt];if(!d||!d.sigs)return 'Not started';if(d.sigs.You&&d.sigs.Client)return 'Signed ✓';if(d.sigs.You||d.sigs.Client)return 'Partially signed';return 'Not started'}
 function progress(c){return DOCTYPES.filter(x=>docState(c,x.id)=='Signed ✓').length}
 let curClient=null,curDoc=null,mq=null,topic=null;
 function deviceStr(){const ua=navigator.userAgent;const t=/Android/i.test(ua)?'Android phone':/iPhone/i.test(ua)?'iPhone':/iPad/i.test(ua)?'iPad':/Windows/i.test(ua)?'Windows PC':/Mac/i.test(ua)?'Mac':'Device';const b=/Edg\//.test(ua)?'Edge':/Chrome/i.test(ua)?'Chrome':/Firefox/i.test(ua)?'Firefox':/Safari/i.test(ua)?'Safari':'Browser';return t+' · '+b}
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 /* ---------- DASHBOARD ---------- */
+function hideAll(){['dashView','clientView','docView'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
 function renderDash(){hideAll();const v=document.getElementById('dashView');v.classList.remove('hidden');
 const totalDocs=DB.clients.length*4,signed=DB.clients.reduce((a,c)=>a+progress(c),0);
 v.innerHTML=`<div class="stats"><div class="stat"><b>${DB.clients.length}</b>Clients</div><div class="stat"><b>${totalDocs}</b>Documents</div><div class="stat"><b>${signed}</b>Fully Signed</div><div class="stat"><b>${totalDocs-signed}</b>Pending</div></div>
-<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Clients</b><button class="gold" onclick="addClient()">+ Add Client</button></div>
-${DB.clients.map(c=>`<div class="clientrow"><div><b>${esc(c.name)}</b><br><small>${esc(c.project)} · ₹${Number(c.amount).toLocaleString('en-IN')}</small><div class="bar" style="margin-top:6px;width:220px"><i style="width:${progress(c)*25}%"></i></div></div><div style="display:flex;gap:8px;align-items:center"><span class="pill ${progress(c)==4?'done':''}">${progress(c)} / 4 documents signed</span><button onclick="openClient('${c.id}')">Open Client →</button></div></div>`).join('')}</div>
-<div class="card"><b>The 4-document flow (per client)</b><p style="line-height:1.9;margin:6px 0">1️⃣ <b>Initial</b> — brief & scope confirmed &nbsp;→&nbsp; 2️⃣ <b>Agreement</b> — contract signed live &nbsp;→&nbsp; 3️⃣ <b>Invoice</b> — bill acknowledged &nbsp;→&nbsp; 4️⃣ <b>Handover</b> — delivery accepted. Each document: owner + client sign live, device & time recorded, export unlocks after both sign.</p></div>`}
-function addClient(){const name=prompt('Client name');if(!name)return;const biz=prompt('Business name','')||'';const project=prompt('Project (e.g. Business Website — 5 pages)','Website')||'Website';const amount=Number(prompt('Project amount ₹','15000'))||0;DB.clients.push({id:'c'+Date.now(),name,biz,email:'',phone:'',project,amount,docs:{}});saveDB();renderDash()}
-function hideAll(){['dashView','clientView','docView'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
+<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Clients</b><button class="main" onclick="addClient()">+ Add Client</button></div>
+${DB.clients.map(c=>`<div class="clientrow"><div><b>${esc(c.name)}</b> — ${esc(c.biz)}<br><small>${esc(c.project)} · ${money(c,c.amount)}</small><div class="bar" style="margin-top:6px;width:220px"><i style="width:${progress(c)*25}%"></i></div></div><div style="display:flex;gap:8px;align-items:center"><span class="pill ${progress(c)==4?'done':''}">${progress(c)} / 4 signed</span><button onclick="openClient('${c.id}')">Open →</button></div></div>`).join('')}</div>
+<div class="card"><b>Flow per client:</b> <span style="line-height:1.9">1 Proposal → 2 Agreement → 3 Invoice → 4 Handover. Owner + client sign live on their own phones, device &amp; time recorded, export unlocks after both sign, and the exported PDF looks exactly like the document on screen.</span></div>`}
+function addClient(){const name=prompt('Client name (e.g. George)');if(!name)return;const biz=prompt('Business name','')||'';const location=prompt('Location','')||'';const project=prompt('Project (e.g. Premium Website)','Premium Website')||'Premium Website';const cur=(prompt('Currency code (USD / INR)','USD')||'USD').toUpperCase();const amount=Number(prompt('Total project price','500'))||0;DB.clients.push({id:'c'+Date.now(),seq:DB.clients.length+1,name,biz,location,email:'',phone:'',project,amount,cur,docs:{}});saveDB();renderDash()}
 /* ---------- CLIENT ---------- */
-function openClient(id){curClient=DB.clients.find(c=>c.id===id);hideAll();const v=document.getElementById('clientView');v.classList.remove('hidden');
-v.innerHTML=`<button class="noprint" onclick="renderDash()">← All Clients</button>
-<div class="card" style="margin-top:12px"><b style="font-size:18px">${esc(curClient.name)}</b><br><small>${esc(curClient.biz)} · ${esc(curClient.project)} · ₹${Number(curClient.amount).toLocaleString('en-IN')}</small><div class="bar" style="margin-top:8px"><i style="width:${progress(curClient)*25}%"></i></div><small>${progress(curClient)} of 4 documents fully signed</small></div>
-<div class="docgrid">${DOCTYPES.map(d=>{const st=docState(curClient,d.id);return `<div class="doccard"><h3>${d.n}</h3><small>${d.desc}</small><div style="margin:12px 0"><span class="pill ${st=='Signed ✓'?'done':st=='Partially signed'?'part':''}">${st}</span></div><button class="gold" onclick="openDoc('${d.id}')">Open & Sign →</button></div>`}).join('')}</div>`}
-/* ---------- DOCUMENTS ---------- */
-function docBody(c,dt){const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});const adv=Math.round(c.amount/2),bal=c.amount-adv;
-if(dt=='initial')return `<h1>PROJECT BRIEF & PROPOSAL ACCEPTANCE</h1><div class="rule"></div><p class="small" style="text-align:center">MindCurator Studio · Initial Document · ${today}</p>
-<p><b>Client:</b> ${esc(c.name)} — ${esc(c.biz)}</p><p><b>Project:</b> ${esc(c.project)}</p>
-<h3>What we understood</h3><p>The Client requires a professional website for their business to present their services, build trust with visitors, and receive enquiries on WhatsApp and phone. The website will be designed to a premium standard, mobile-first, and matched to the Client's brand.</p>
-<h3>Scope included</h3><p>Design and development of the project named above · Mobile-responsive pages · Enquiry buttons (WhatsApp / call) · Basic SEO setup · Go-live on the Client's domain.</p>
-<h3>Not included</h3><p>Content writing beyond the material the Client provides, paid stock media, third-party subscriptions, and features not listed in the scope above.</p>
-<h3>Estimated timeline & price</h3><p>Delivery as per the schedule shared with the Client, starting after advance payment and receipt of content. Total project price: <b>₹${Number(c.amount).toLocaleString('en-IN')}</b>, payable 50% advance and 50% on completion.</p>
-<p>By signing below, the Client confirms this brief is correct and accepts the proposal. The detailed terms are in the Service Agreement (Document 2).</p>`;
-if(dt=='agreement')return `<h1>SERVICE AGREEMENT</h1><div class="rule"></div>
-<p>This Service Agreement (the “Agreement”) is made on ${today}, <b>BY AND BETWEEN</b> MindCurator Studio, Hyderabad (the “Service Provider” / “Owner”) <b>AND</b> ${esc(c.name)}, ${esc(c.biz)} (the “Client”). The Parties agree as follows:</p>
-<h3>1. Services</h3><p>The Service Provider shall design and develop: ${esc(c.project)}, as recorded in the Initial Document and accepted quotation.</p>
-<h3>2. Fees & Payment</h3><p>Total fee ₹${Number(c.amount).toLocaleString('en-IN')} — 50% advance (₹${adv.toLocaleString('en-IN')}) before work begins, balance 50% (₹${bal.toLocaleString('en-IN')}) on completion, before transfer and go-live.</p>
-<h3>3. Revisions</h3><p>Two rounds of revisions are included. Additional work is quoted and agreed in writing before it begins.</p>
-<h3>4. Client Obligations</h3><p>The Client shall provide content and feedback on time and confirms rights to all material provided. Timelines depend on this.</p>
-<h3>5. Ownership</h3><p>On full payment, ownership of the completed website transfers to the Client. Until then, work remains the Service Provider's property. The Service Provider may show the work in its portfolio.</p>
-<h3>6. Confidentiality</h3><p>Each Party shall keep the other's non-public information confidential.</p>
-<h3>7. Support</h3><p>Defect-fix support for 7 days from delivery. Enhancements after that are chargeable.</p>
-<h3>8. Termination</h3><p>Either Party may terminate in writing. If the Client terminates after work begins, the advance applies to work completed and is not refundable.</p>
-<h3>9. Liability & Law</h3><p>Neither Party is liable for indirect or consequential loss; the Service Provider's total liability is capped at fees paid. Governed by the laws of India; courts at Hyderabad have jurisdiction.</p>
-<h3>10. Electronic Signature</h3><p>Electronic signatures on this document are valid and binding under the Information Technology Act, 2000 (Section 3A).</p>
-<p><b>IN WITNESS WHEREOF</b>, the Parties sign this Agreement in the live session recorded below.</p>`;
-if(dt=='invoice')return `<h1>TAX INVOICE</h1><div class="rule"></div>
-<p><b>From:</b> MindCurator Studio, Hyderabad<br><b>Billed to:</b> ${esc(c.name)} — ${esc(c.biz)}<br><b>Date:</b> ${today} · <b>Invoice No:</b> MC-INV-${c.id.toUpperCase()}</p>
-<table><tr><th>Description</th><th style="text-align:right">Amount (₹)</th></tr>
-<tr><td>${esc(c.project)} — advance payment (50%)</td><td style="text-align:right">${adv.toLocaleString('en-IN')}</td></tr>
-<tr><td>Balance payable on completion (50%)</td><td style="text-align:right">${bal.toLocaleString('en-IN')}</td></tr>
-<tr><td><b>Total Project Value</b></td><td style="text-align:right"><b>${Number(c.amount).toLocaleString('en-IN')}</b></td></tr></table>
-<p>Payment terms: advance before work begins; balance on completion before transfer / go-live. By signing below, the Client acknowledges receipt of this invoice and agrees to the payment terms.</p>`;
-return `<h1>DELIVERY & HANDOVER CERTIFICATE</h1><div class="rule"></div><p class="small" style="text-align:center">MindCurator Studio · Handover Document · ${today}</p>
-<p><b>Client:</b> ${esc(c.name)} — ${esc(c.biz)}<br><b>Project:</b> ${esc(c.project)}</p>
-<h3>Delivered & handed over</h3><p>✓ Website completed and made live as per the agreed scope<br>✓ All pages checked on desktop and mobile<br>✓ Enquiry routes (WhatsApp / call) tested<br>✓ Login / access details handed to the Client through a secure channel<br>✓ Project files and final bill copy provided to the Client</p>
-<h3>Support</h3><p>Free defect-fix support runs for 7 days from today for the work as delivered. New changes and features after handover are quoted separately.</p>
-<p>By signing below, the Client confirms the project has been delivered and handed over as described, and accepts it.</p>`}
-function ensureDoc(c,dt){if(!c.docs[dt])c.docs[dt]={sigs:{},audit:[],hash:''};return c.docs[dt]}
+function openClient(id){curClient=DB.clients.find(c=>c.id===id);if(!curClient.docs)curClient.docs={};hideAll();const v=document.getElementById('clientView');v.classList.remove('hidden');
+v.innerHTML=`<button onclick="renderDash()">← All Clients</button>
+<div class="card" style="margin-top:12px"><b style="font-size:18px">${esc(curClient.name)}</b> — ${esc(curClient.biz)}<br><small>${esc(curClient.location)} · ${esc(curClient.project)} · ${money(curClient,curClient.amount)}</small><div class="bar" style="margin-top:8px"><i style="width:${progress(curClient)*25}%"></i></div><small>${progress(curClient)} of 4 documents fully signed</small></div>
+<div class="docgrid">${DOCTYPES.map(d=>{const st=docState(curClient,d.id);return `<div class="doccard"><h3>${d.n}</h3><small>${d.desc}</small><div style="margin:12px 0"><span class="pill ${st=='Signed ✓'?'done':st=='Partially signed'?'part':''}">${st}</span></div><button class="main" onclick="openDoc('${d.id}')">Open & Sign →</button></div>`}).join('')}</div>`}
+/* ---------- DOCUMENT CONTENT (from the 4 PDFs) ---------- */
+function sigBlocks(c,leftTitle,rightTitle){return `<div class="sigblocks">
+<div class="sigbox"><b style="font-size:12.5px;letter-spacing:.05em">${leftTitle}</b><p style="text-align:left">Name: ${esc(c.name)}<br>Business: ${esc(c.biz)}</p><div class="sigline" id="sigClient" onclick="openPanel('Client')"><span class="sigarea"><span style="font-size:12px;color:#888">✍️ Tap to sign</span></span></div><div class="sigcap">Signature · Date: <span id="dateClient">—</span> · Time: <span id="timeClient">—</span><br>Device: <span id="devClient">—</span></div><div id="panelClient" class="hidden noprint"></div></div>
+<div class="sigbox"><b style="font-size:12.5px;letter-spacing:.05em">${rightTitle}</b><p style="text-align:left">Name: Merugu Dinesh Kumar<br>Designation: Proprietor</p><div class="sigline" id="sigYou" onclick="openPanel('You')"><span class="sigarea"><span style="font-size:12px;color:#888">✍️ Tap to sign</span></span></div><div class="sigcap">Signature · Date: <span id="dateYou">—</span> · Time: <span id="timeYou">—</span><br>Device: <span id="devYou">—</span></div><div id="panelYou" class="hidden noprint"></div></div></div>`}
+function docBody(c,dt){const ref='MCS-2026-'+String(c.seq).padStart(3,'0'),adv=c.amount/2,it=items(c);
+if(dt=='initial')return `<div class="prop docpage"><div class="checker"></div><div class="in">
+<div class="brandrow"><div class="logo">MINDCURATOR<br>STUDIO®</div><div class="side">Web Design &<br>Digital Experiences</div><div style="font-size:20px">✦ 🖥</div></div>
+<h1>PROJECT PROPOSAL <span>& BRIEF</span></h1><div class="sub">Website Design & Development</div>
+<div class="meta"><div>👤 <b>Client:</b> ${esc(c.name)}<br><b>Business:</b> ${esc(c.biz)}<br><b>Location:</b> ${esc(c.location)}</div><div>🎓 <b>Project:</b> ${esc(c.project)}<br>📅 <b>Date:</b> ${todayStr()}<br>🏷 <b>Price:</b> ${money(c,c.amount)}</div></div>
+<div class="cols"><div><span class="lab">◎ PROJECT SCOPE</span><p>A complete, custom website for ${esc(c.biz)} to present the business, its services, pricing, gallery and contact information.</p></div>
+<div><span class="lab">🖥 PROJECT GOAL</span><p>A professional, modern and mobile-first website that builds trust, showcases services and brings in more customers.</p></div></div>
+<div class="cols"><div><span class="lab">✔ WHAT'S INCLUDED</span><ul class="ok"><li>Custom website design (mobile-first)</li><li>Responsive website development</li><li>Service and pricing pages</li><li>Gallery and contact forms</li><li>SEO setup and optimisation</li><li>Website content and image assistance</li><li>Testing and final launch</li><li>Priority support during the project</li></ul></div>
+<div><span class="lab">✘ WHAT'S NOT INCLUDED</span><ul class="no"><li>Domain registration (separate, at actual cost)</li><li>Hosting and third-party subscriptions</li><li>Ongoing maintenance (optional, quoted separately)</li><li>New pages or features beyond this scope (quoted separately)</li></ul></div></div>
+<span class="lab">◷ ESTIMATED TIMELINE</span>
+<div class="steps"><div class="step">✔<br><b>1. Proposal Approval</b><br>& Agreement</div><div class="step">🖥<br><b>2. Website Build</b><br>[X days]</div><div class="step">👁<br><b>3. Client Review</b><br>[X days]</div><div class="step">🚀<br><b>4. Final Launch</b><br>[X days]</div></div>
+<p style="margin-top:10px">The estimated schedule will be confirmed after the Client approves this proposal, signs the Service Agreement, pays the initial advance and supplies the required content and materials. Delays in receiving materials, feedback or approvals may affect the delivery date.</p>
+<div class="cols"><div><span class="lab">🪙 PROJECT PRICE</span><div class="pricebox"><b>${money(c,c.amount)}</b><div>${esc(c.project)}<br>(as scoped above)</div></div>
+<p style="margin-top:8px">${it.map(x=>x[0]+' — <b>'+money(c,x[1])+'</b>').join('<br>')}</p></div>
+<div><span class="lab">💳 PAYMENT SCHEDULE</span><table><tr><td>Advance – 50%</td><td><b>${money(c,adv)}</b></td><td>On agreement signing</td></tr><tr><td>Balance – 50%</td><td><b>${money(c,adv)}</b></td><td>Before final launch</td></tr><tr class="tot"><td>Total</td><td>${money(c,c.amount)}</td><td></td></tr></table></div></div>
+<span class="lab">ⓘ NOTE</span><p>• No payment is taken for the free sample website.<br>• The advance is payable only after sample approval and agreement signing.<br>• A sample website has been shared for the Client's review, provided without charge. If the Client approves the sample/proposal and wishes to proceed, the parties will confirm the scope in the Service Agreement.<br>• The Client will provide accurate business information, approved text, images, logo files and timely feedback. The Client is responsible for ensuring that supplied materials may lawfully be used.<br>• This proposal is a summary of the proposed project. The detailed rights and obligations of the parties will be set out in the separate Service Agreement. Approval of this proposal does not by itself require payment.</p>
+${sigBlocks(c,'CLIENT APPROVAL','MIND CURATOR STUDIO')}
+<div class="foot"><b>MINDCURATOR STUDIO®</b><span>Thoughtfully designed. Professionally delivered.</span></div>
+</div><div class="checker b"></div></div>`;
+if(dt=='agreement')return `<div class="formal docpage"><div class="head"><span>MIND CURATOR STUDIO</span><span>WEB DESIGN & DIGITAL EXPERIENCES</span></div>
+<h1>SALES AGREEMENT</h1><p style="text-align:left">Website Design & Development Services</p>
+<div class="meta">Agreement number&nbsp;&nbsp;MCS-AGR-${String(c.seq).padStart(3,'0')}<br>Project reference&nbsp;&nbsp;${ref}<br>Effective date&nbsp;&nbsp;To be completed when signed by both parties</div>
+<p>This Sales Agreement (the "Agreement") is entered into by and between the following parties:</p>
+<table><tr><td style="width:50%"><b>SERVICE PROVIDER</b><br>Mind Curator Studio<br>Proprietor: Merugu Dinesh Kumar<br>Country: India<br>Email: themindcuratorstudio@gmail.com</td><td><b>CLIENT</b><br>${esc(c.name)}<br>Business: ${esc(c.biz)}<br>Location: ${esc(c.location)}</td></tr></table>
+<p>The Service Provider and the Client are together referred to as the "Parties". The Parties agree as follows:</p>
+<h3>1. Scope of Services</h3><p>The Service Provider will design and develop a custom website for the Client in accordance with the scope described in the approved Project Brief & Proposal (reference ${ref}). Work outside that scope requires a separate written quotation and the Client's approval.</p>
+<h3>2. Deliverables</h3><p>The project deliverables are the approved responsive website, the agreed business information and service content placed on the website, basic on-page SEO setup, testing, deployment and launch. The final deliverables are limited to the items agreed in the Project Brief & Proposal.</p>
+<h3>3. Project Fee and Payment</h3><p>The total project fee is ${money(c,c.amount)}. The Client will pay ${money(c,adv)} (50%) after approving the proposal and signing this Agreement. The remaining ${money(c,adv)} (50%) is payable before final launch and handover. The Service Provider is not required to begin the paid project work until the advance has been received.</p>
+<h3>4. Sample Website</h3><p>Any sample website provided before this Agreement is supplied without charge for review. No payment is due for the sample. The paid project proceeds only after the Client approves the sample/proposal, signs this Agreement and pays the required advance.</p>
+<h3>5. Timeline and Client Delays</h3><p>The delivery schedule will be confirmed in writing after receipt of the advance and all required Client materials. The Client will provide content, images, business information, feedback and approvals without unreasonable delay. Delays caused by missing materials, late feedback or changes to the approved scope may extend the schedule.</p>
+<h3>6. Revisions and Additional Work</h3><p>Reasonable revisions that remain within the approved scope will be addressed during the project review process. Requests that materially change the approved design, add pages or functionality, or require additional work may be quoted separately. Additional work will begin only after the Client approves the quotation in writing.</p>
+<h3>7. Client Responsibilities</h3><p>The Client will provide accurate information and materials required for the website and will review drafts and provide consolidated feedback in a timely manner. The Client confirms that it has the necessary rights and permissions to use all text, photographs, logos and other materials it supplies.</p>
+<h3>8. Domain, Hosting and Third-Party Services</h3><p>Domain registration is not included in the project fee and will be charged separately at actual cost. Where purchased for the project, the domain will be registered in the Client's name. Hosting, third-party subscriptions, paid plugins, stock assets and other external service charges are excluded unless expressly agreed in writing.</p>
+<h3>9. Ownership and Intellectual Property</h3><p>Upon receipt of full payment, the Client will receive the agreed final website deliverables and the rights to use them for the Client's business, subject to any third-party licences and restrictions. Until full payment is received, the Service Provider retains control of the unpaid project work. The Service Provider may display the completed project in its portfolio unless the Parties agree otherwise in writing.</p>
+<h3>10. Cancellation and Refunds</h3><p>Either Party may request cancellation by written notice. The Client remains responsible for payment for work completed up to the cancellation date and any non-cancellable third-party costs approved by the Client. Any amount paid in excess of those charges will be reconciled and refunded, where applicable. The Service Provider will provide a reasonable summary of completed work and applicable charges.</p>
+<h3>11. Support and Maintenance</h3><p>The project includes seven (7) calendar days of post-handover support for technical issues and corrections relating to the agreed deliverables. This support period begins on the handover date. New features, new content, redesigns, third-party service issues and ongoing maintenance are not included and may be quoted separately.</p>
+<h3>12. Confidentiality</h3><p>Each Party will use reasonable care to protect non-public business, technical and project information received from the other Party and will not disclose it to third parties except where required to perform this Agreement or by law.</p>
+<h3>13. Limitation of Liability</h3><p>To the extent permitted by applicable law, neither Party will be liable to the other for indirect or consequential losses. The Service Provider does not guarantee specific sales, search rankings, visitor numbers or business results. Nothing in this Agreement excludes liability that cannot lawfully be excluded.</p>
+<h3>14. Dispute Resolution and Governing Law</h3><p>The Parties will first attempt to resolve any dispute through good-faith discussion. Before signing, the Parties must complete and agree the governing law and court jurisdiction below. This clause should be reviewed for the cross-border transaction before execution.</p><p style="text-align:left">Agreed governing law: ______________________________<br>Agreed courts / jurisdiction: ______________________________</p>
+<h3>15. Entire Agreement and Amendments</h3><p>This Agreement and the approved Project Brief & Proposal form the entire agreement between the Parties concerning this project and replace prior discussions on the same subject. Any amendment must be recorded in writing and approved by both Parties.</p>
+<h3>SIGNATURES</h3><p>By signing below, the Parties confirm that they have read, understood and agreed to the terms of this Agreement.</p>
+${sigBlocks(c,'CLIENT','SERVICE PROVIDER')}
+<p style="text-align:left;font-size:12px"><b>Important:</b> Complete the governing law and jurisdiction fields and obtain appropriate legal review before both parties sign.</p>
+<div class="foot"><span>MIND CURATOR STUDIO &nbsp;|&nbsp; themindcuratorstudio@gmail.com</span><span>Sales Agreement</span></div></div>`;
+if(dt=='invoice')return `<div class="inv docpage">
+<h1>Invoice <i>◆</i></h1><div class="to"><span style="border-top:1.5px solid #111;width:110px"></span><span>Invoice to:</span><span class="script">${esc(c.name)}</span></div>
+<div class="meta">INVOICE NO: MCS/2026-27/${String(c.seq+1).padStart(3,'0')}<br>ISSUED: ${new Date().toLocaleDateString('en-GB')}<br>DUE: BEFORE FINAL LAUNCH<br>PROJECT REFERENCE: ${ref} · STATUS: Draft — issue after Service Agreement signing</div>
+<table><tr><th>DESCRIPTION</th><th class="a">AMOUNT (${c.cur})</th></tr>
+${it.map(x=>`<tr><td>${x[0]}</td><td class="a">$${''}${x[1].toLocaleString('en-US',{minimumFractionDigits:2})}</td></tr>`).join('').replaceAll('$',c.cur=='INR'?'₹':'$')}
+<tr><td style="text-align:right;border-bottom:0">SUBTOTAL</td><td class="a">${c.cur=='INR'?'₹':'$'}${c.amount.toLocaleString('en-US',{minimumFractionDigits:2})}</td></tr>
+<tr><td style="text-align:right;border-bottom:0">TAX (0%)</td><td class="a">${c.cur=='INR'?'₹':'$'}0.00</td></tr>
+<tr><td style="text-align:right">DISCOUNT</td><td class="a">${c.cur=='INR'?'₹':'$'}0.00</td></tr>
+<tr class="tot"><td style="text-align:right">TOTAL AMOUNT</td><td class="a">${c.cur=='INR'?'₹':'$'}${c.amount.toLocaleString('en-US',{minimumFractionDigits:2})}</td></tr></table>
+<p style="font-size:13.5px"><i>Amount in words: as per total above.</i></p>
+<h3 style="font-family:Arial;font-size:13px;letter-spacing:.08em">PAYMENT SCHEDULE</h3>
+<table style="font-size:14px"><tr><td>Initial advance (50%)</td><td class="a">${money(c,adv)}</td><td>After agreement signing</td></tr><tr><td>Final balance (50%)</td><td class="a">${money(c,adv)}</td><td>Before final launch and handover</td></tr></table>
+<div class="thanks">Thank you</div>
+<div class="cols"><div><b style="font-family:Arial;font-size:12.5px;letter-spacing:.06em">PAYMENT METHOD:</b><br>International Bank Transfer<br>(Details to be provided by Mind Curator Studio)<br><br><span style="font-size:13px">Notes: Domain registration is charged separately at actual cost and registered in the Client's name. Hosting and third-party subscriptions are not included. Additional work outside the approved project scope will be quoted separately. The advance is payable after the Service Agreement is signed.</span></div>
+<div style="text-align:right"><b>MINDCURATOR STUDIO</b><br>themindcuratorstudio@gmail.com<br>www.mindcuratorstudio.com<br><br><span style="font-size:13px">From: Mind Curator Studio<br>Proprietor: Merugu Dinesh Kumar<br>India</span></div></div>
+<p style="font-size:13.5px;margin-top:16px">By signing below, the Client acknowledges receipt of this invoice and agrees to the payment schedule above.</p>
+${sigBlocks(c,'CLIENT ACKNOWLEDGEMENT','MINDCURATOR STUDIO')}
+<div class="foot">MINDCURATOR<br><span style="font-size:11px;letter-spacing:.6em">STUDIO®</span></div></div>`;
+return `<div class="formal docpage"><div class="head"><span>MIND CURATOR STUDIO</span><span>WEB DESIGN & DIGITAL EXPERIENCES</span></div>
+<h1>WEBSITE HANDOVER & ACCEPTANCE</h1><p style="text-align:left">Project completion record</p>
+<div class="meta">Project reference&nbsp;&nbsp;${ref}<br>Client&nbsp;&nbsp;${esc(c.name)} — ${esc(c.biz)}<br>Service Provider&nbsp;&nbsp;Mind Curator Studio<br>Handover date&nbsp;&nbsp;To be completed at handover</div>
+<p>This document records the delivery of the website project and the transfer of the agreed project materials to the Client.</p>
+<h3>1. PROJECT DETAILS</h3>
+<table><tr><td style="width:32%"><b>Business</b></td><td>${esc(c.biz)}</td></tr><tr><td><b>Client contact</b></td><td>${esc(c.name)}</td></tr><tr><td><b>Website URL</b></td><td>______________________________</td></tr><tr><td><b>Domain</b></td><td>______________________________</td></tr><tr><td><b>Handover date</b></td><td>______________________________</td></tr></table>
+<h3>2. HANDOVER CHECKLIST</h3><p style="text-align:left;line-height:2">☐ &nbsp;Approved website has been deployed to the agreed live environment.<br>☐ &nbsp;Website pages and agreed sections have been reviewed.<br>☐ &nbsp;Responsive layout has been checked on desktop and mobile screen sizes.<br>☐ &nbsp;Business information, service content and images have been placed as agreed.<br>☐ &nbsp;Contact details and agreed website links have been checked.<br>☐ &nbsp;Basic on-page SEO setup has been completed within the agreed scope.<br>☐ &nbsp;Website access details and relevant project files have been provided, where applicable.<br>☐ &nbsp;Any known outstanding items or exclusions have been recorded below.</p>
+<h3>3. ACCESS AND MATERIALS PROVIDED</h3><p style="text-align:left">Website administrator / access details: ______________________________<br>Domain registrar / account (if applicable): ______________________________<br>Files or other materials transferred: ______________________________</p>
+<h3>4. OUTSTANDING ITEMS / NOTES</h3><p>___________________________________________________________________________<br>___________________________________________________________________________<br>___________________________________________________________________________</p>
+<h3>5. FINAL PAYMENT STATUS</h3>
+<table><tr><td style="width:32%"><b>Project fee</b></td><td>${money(c,c.amount)}</td></tr><tr><td><b>Advance received</b></td><td>${money(c,adv)} / Date: __________________</td></tr><tr><td><b>Final balance received</b></td><td>${money(c,adv)} / Date: __________________</td></tr><tr><td><b>Payment status</b></td><td>☐ Paid in full &nbsp;&nbsp; ☐ Pending</td></tr></table>
+<h3>6. POST-HANDOVER SUPPORT</h3><p>The project includes seven (7) calendar days of post-handover support for technical issues and corrections relating to the agreed deliverables. The support period begins on the handover date recorded above and ends seven calendar days later. New features, new content, redesigns, third-party service issues and ongoing maintenance are excluded unless separately agreed.</p><p style="text-align:left">Support period: &nbsp;From ______________ &nbsp;To ______________</p>
+<h3>7. CLIENT ACCEPTANCE</h3><p>By signing below, the Client confirms receipt of the items checked above and acknowledges handover of the project deliverables, subject to any outstanding items recorded in this document. Acceptance does not waive the seven-day support commitment described above.</p>
+${sigBlocks(c,'CLIENT','MIND CURATOR STUDIO')}
+<div class="foot"><span>MIND CURATOR STUDIO &nbsp;|&nbsp; themindcuratorstudio@gmail.com</span><span>Handover & Acceptance</span></div></div>`}
+/* ---------- OPEN DOC + LIVE ---------- */
+function ensureDoc(c,dt){if(!c.docs)c.docs={};if(!c.docs[dt])c.docs[dt]={sigs:{},audit:[],hash:''};return c.docs[dt]}
 function openDoc(dt){curDoc=dt;const c=curClient,d=ensureDoc(c,dt);hideAll();const v=document.getElementById('docView');v.classList.remove('hidden');
-const meta=DOCTYPES.find(x=>x.id===dt);
-v.innerHTML=`<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button onclick="openClient('${c.id}')">← ${esc(c.name)}</button><span class="pill" id="netStat">connecting live…</span><span class="pill">Session: <span id="sessTxt"></span></span><span style="font-size:13px">Share link for client: <span class="hash" id="shareLink"></span></span></div>
-<div class="a4" id="doc">${docBody(c,dt)}
-<div class="sigblocks">
-<div><div class="sigline" id="sigYou" onclick="openPanel('You')"><span class="sigarea"><span style="font-size:12.5px;color:#666">✍️ Tap to sign — Owner</span></span></div><div class="sigcap"><b>MindCurator Studio (Owner)</b><br>Date: <span id="dateYou">—</span> · Time: <span id="timeYou">—</span><br>Device: <span id="devYou">—</span></div><div id="panelYou" class="hidden noprint"></div></div>
-<div><div class="sigline" id="sigClient" onclick="openPanel('Client')"><span class="sigarea"><span style="font-size:12.5px;color:#666">✍️ Tap to sign — Client</span></span></div><div class="sigcap"><b>${esc(c.name)} (Client)</b><br>Date: <span id="dateClient">—</span> · Time: <span id="timeClient">—</span><br>Device: <span id="devClient">—</span></div><div id="panelClient" class="hidden noprint"></div></div>
-</div><div id="seal" class="hidden"></div></div>
-<div class="noprint" style="display:flex;gap:10px;justify-content:center;margin:16px 0"><button class="gold" id="btnExport" disabled onclick="closePanels();window.print()">⬇ Export / Print Signed Document</button></div>
-<div id="proof" class="hidden"></div>`;
-const code=c.id+'-'+dt;document.getElementById('sessTxt').textContent=code.toUpperCase();document.getElementById('shareLink').textContent=location.origin+location.pathname+'?c='+c.id+'&d='+dt;
-connectLive(code);renderDoc()}
-/* ---------- LIVE SYNC ---------- */
+v.innerHTML=`<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button onclick="openClient('${c.id}')">← ${esc(c.name)}</button><span class="pill" id="netStat">connecting live…</span><span style="font-size:13px">Client signing link: <span class="hash" id="shareLink"></span></span></div>
+<div id="docwrap">${docBody(c,dt)}</div>
+<div id="seal" class="hidden"></div>
+<div class="noprint" style="display:flex;gap:10px;justify-content:center;margin:16px 0"><button class="main" id="btnExport" disabled onclick="closePanels();window.print()">⬇ Export PDF — unlocks after both sign</button></div>
+<div id="proof" class="hidden card"></div>`;
+document.getElementById('shareLink').textContent=location.origin+location.pathname+'?c='+c.id+'&d='+dt;
+connectLive(c.id+'-'+dt);renderDoc()}
 function connectLive(code){topic='mc/dash/'+code;if(mq){try{mq.end(true)}catch(e){} mq=null}
 try{mq=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'mcd-'+code+'-'+Math.random().toString(36).slice(2,8),clean:true,reconnectPeriod:3000});
 mq.on('connect',()=>{mq.subscribe(topic);const el=document.getElementById('netStat');if(el)el.textContent='🟢 Live — connected';publish()});
 mq.on('message',(t,payload)=>{try{const inc=JSON.parse(payload.toString());const d=ensureDoc(curClient,curDoc);let ch=false;['You','Client'].forEach(k=>{if(inc.sigs&&inc.sigs[k]&&!d.sigs[k]){d.sigs[k]=inc.sigs[k];ch=true}});if(inc.audit&&inc.audit.length>d.audit.length){d.audit=inc.audit;ch=true}if(inc.hash&&!d.hash){d.hash=inc.hash;ch=true}if(ch){saveDB();renderDoc()}}catch(e){}})}catch(e){}}
 function publish(){if(mq&&mq.connected&&topic)mq.publish(topic,JSON.stringify(ensureDoc(curClient,curDoc)),{retain:true})}
-/* ---------- SIGNING ---------- */
+/* ---------- SIGNING (panel opens at the signature line) ---------- */
 let curParty=null,sigMode='type';
-function renderDoc(){const d=ensureDoc(curClient,curDoc);['You','Client'].forEach(p=>{const s=d.sigs[p];if(!s)return;const line=document.getElementById('sig'+p);line.classList.add('done');line.querySelector('.sigarea').innerHTML=s.kind=='draw'?`<img src="${s.data}" style="max-height:50px">`:`<span class="sigimg">${esc(s.data)}</span>`;document.getElementById('date'+p).textContent=s.date;document.getElementById('time'+p).textContent=s.time;document.getElementById('dev'+p).textContent=s.device||'—'});
-const both=d.sigs.You&&d.sigs.Client;document.getElementById('btnExport').disabled=!both;
+function renderDoc(){const d=ensureDoc(curClient,curDoc);['You','Client'].forEach(p=>{const s=d.sigs[p];if(!s)return;const line=document.getElementById('sig'+p);if(!line)return;line.style.cursor='default';line.querySelector('.sigarea').innerHTML=s.kind=='draw'?`<img src="${s.data}" style="max-height:50px">`:`<span class="sigimg">${esc(s.data)}</span>`;document.getElementById('date'+p).textContent=s.date;document.getElementById('time'+p).textContent=s.time;document.getElementById('dev'+p).textContent=s.device||'—'});
+const both=d.sigs.You&&d.sigs.Client;const btn=document.getElementById('btnExport');if(btn)btn.disabled=!both;
 if(both&&d.hash){const seal=document.getElementById('seal');seal.className='sealbox';seal.innerHTML='🔒 <b>DOCUMENT EXECUTED</b> — signed by both parties live<br><span style="font-size:12px">SHA-256: '+d.hash.slice(0,32)+'…</span>';const pr=document.getElementById('proof');pr.classList.remove('hidden');pr.innerHTML='<b>Audit trail — who, when, which device</b><div class="hash">'+d.audit.map(a=>esc(a.event)+' — '+esc(a.name)+' ('+esc(a.email)+') · '+a.time+' · Device: '+esc(a.device||'')).join('<br>')+'<br>SHA-256: '+d.hash+'</div>'}}
-function openPanel(p){const d=ensureDoc(curClient,curDoc);if(d.sigs[p])return;curParty=p;sigMode='type';['You','Client'].forEach(x=>document.getElementById('panel'+x).classList.add('hidden'));
+function openPanel(p){const d=ensureDoc(curClient,curDoc);if(d.sigs[p])return;curParty=p;sigMode='type';['You','Client'].forEach(x=>{const e=document.getElementById('panel'+x);if(e)e.classList.add('hidden')});
 const m=document.getElementById('panel'+p);m.classList.remove('hidden');
-m.innerHTML=`<div class="signpanel"><b>Sign — ${p=='You'?'Owner':'Client'}</b>
+m.innerHTML=`<div class="signpanel"><b>Sign — ${p=='You'?'MindCurator Studio':'Client'}</b>
 <label style="display:block;margin-top:8px;font-size:13px">Full name</label><input id="sg_name" value="${p=='You'?'Merugu Dinesh Kumar':esc(curClient.name)}">
 <label style="font-size:13px">Email</label><input id="sg_email" value="${p=='Client'?esc(curClient.email):''}" placeholder="signer@email.com">
 <div class="tabs"><button id="tabType" class="on" onclick="setMode('type')">Type</button><button id="tabDraw" onclick="setMode('draw')">Draw</button></div>
 <div id="typeBox"><input id="sg_typed" placeholder="Your name" style="font-family:'Brush Script MT','Segoe Script',cursive;font-size:25px"></div>
 <div id="drawBox" class="hidden"><canvas id="pad" width="430" height="165"></canvas><button onclick="clearPad()">Clear</button></div>
-<div style="display:flex;gap:10px;margin-top:12px"><button class="gold" onclick="doSign()">Sign Now</button><button onclick="closePanels()">Cancel</button></div></div>`;
+<div style="display:flex;gap:10px;margin-top:12px"><button class="main" onclick="doSign()">Sign Now</button><button onclick="closePanels()">Cancel</button></div></div>`;
 m.scrollIntoView({behavior:'smooth',block:'center'});initPad()}
 function setMode(m){sigMode=m;document.getElementById('tabType').classList.toggle('on',m=='type');document.getElementById('tabDraw').classList.toggle('on',m=='draw');document.getElementById('typeBox').classList.toggle('hidden',m!='type');document.getElementById('drawBox').classList.toggle('hidden',m!='draw');if(m=='draw')initPad()}
 function closePanels(){['You','Client'].forEach(x=>{const e=document.getElementById('panel'+x);if(e)e.classList.add('hidden')})}
@@ -147,9 +237,8 @@ async function doSign(){const name=document.getElementById('sg_name').value.trim
 let data,kind;if(sigMode=='type'){data=document.getElementById('sg_typed').value.trim()||name;kind='type'}else{data=document.getElementById('pad').toDataURL();kind='draw'}
 const now=new Date(),d=ensureDoc(curClient,curDoc);d.sigs[curParty]={kind,data,by:name,device:deviceStr(),date:now.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
 d.audit.push({event:'Signed live ('+kind+') as '+curParty,name,email,device:deviceStr(),time:now.toLocaleString('en-IN')});
-if(d.sigs.You&&d.sigs.Client)d.hash=await sha(document.getElementById('doc').innerText+JSON.stringify(d.sigs));
+if(d.sigs.You&&d.sigs.Client)d.hash=await sha(document.getElementById('docwrap').innerText+JSON.stringify(d.sigs));
 saveDB();publish();closePanels();renderDoc()}
-/* deep link: ?c=client&d=doc opens that document (client phone) */
 const qp=new URLSearchParams(location.search);const qc=qp.get('c'),qd=qp.get('d');
 if(qc&&qd&&DB.clients.find(c=>c.id===qc)){curClient=DB.clients.find(c=>c.id===qc);openDoc(qd)}else renderDash();
 </script></body></html>
