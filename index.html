@@ -89,7 +89,7 @@ const KEY='mc_dash_v2';
 const DOCTYPES=[
  {id:'initial',n:'1 · Initial Document',t:'Project Brief & Proposal',desc:'Scope, included / not included, timeline and price — client approves.'},
  {id:'agreement',n:'2 · Agreement Document',t:'Sales Agreement',desc:'The formal contract, 15 clauses — signed by both parties.'},
- {id:'invoice',n:'3 · Invoice Document',t:'Invoice',desc:'Itemised invoice with payment schedule — client signs acknowledgement.'},
+ {id:'invoice',n:'3 · Invoice Document',t:'Invoice',desc:'Itemised invoice with payment schedule — no signature needed, just send and download.'},
  {id:'handover',n:'4 · Handover Document',t:'Website Handover & Acceptance',desc:'Checklist, access provided, final payment — client signs acceptance.'}];
 let DB=JSON.parse(localStorage.getItem(KEY)||'null');
 if(!DB){DB={clients:[
@@ -99,8 +99,8 @@ function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function money(c,n){return c.cur+' '+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function items(c){return [['Custom Website Design & Development',Math.round(c.amount*.7)],['Website Content & SEO Optimisation',Math.round(c.amount*.2)],['Website Testing, Deployment & Launch',c.amount-Math.round(c.amount*.7)-Math.round(c.amount*.2)]]}
 function todayStr(){return new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'})}
-function docState(c,dt){const d=c.docs&&c.docs[dt];if(!d||!d.sigs)return 'Not started';if(d.sigs.You&&d.sigs.Client)return 'Signed ✓';if(d.sigs.You||d.sigs.Client)return 'Partially signed';return 'Not started'}
-function progress(c){return DOCTYPES.filter(x=>docState(c,x.id)=='Signed ✓').length}
+function docState(c,dt){if(dt=='invoice')return 'No sign needed';const d=c.docs&&c.docs[dt];if(!d||!d.sigs)return 'Not started';if(d.sigs.You&&d.sigs.Client)return 'Signed ✓';if(d.sigs.You||d.sigs.Client)return 'Partially signed';return 'Not started'}
+function progress(c){return DOCTYPES.filter(x=>x.id=='invoice'||docState(c,x.id)=='Signed ✓').length}
 let curClient=null,curDoc=null,mq=null,topic=null;
 function deviceStr(){const ua=navigator.userAgent;const t=/Android/i.test(ua)?'Android phone':/iPhone/i.test(ua)?'iPhone':/iPad/i.test(ua)?'iPad':/Windows/i.test(ua)?'Windows PC':/Mac/i.test(ua)?'Mac':'Device';const b=/Edg\//.test(ua)?'Edge':/Chrome/i.test(ua)?'Chrome':/Firefox/i.test(ua)?'Firefox':/Safari/i.test(ua)?'Safari':'Browser';return t+' · '+b}
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -171,9 +171,6 @@ if(dt=='invoice')return `<div class="inv docpage">
 <div class="meta">INVOICE NO: MCS/2026-27/${String(c.seq+1).padStart(3,'0')}<br>ISSUED: ${new Date().toLocaleDateString('en-GB')}<br>DUE: BEFORE FINAL LAUNCH<br>PROJECT REFERENCE: ${ref} · STATUS: Draft — issue after Service Agreement signing</div>
 <table><tr><th>DESCRIPTION</th><th class="a">AMOUNT (${c.cur})</th></tr>
 ${it.map(x=>`<tr><td>${x[0]}</td><td class="a">$${''}${x[1].toLocaleString('en-US',{minimumFractionDigits:2})}</td></tr>`).join('').replaceAll('$',c.cur=='INR'?'₹':'$')}
-<tr><td style="text-align:right;border-bottom:0">SUBTOTAL</td><td class="a">${c.cur=='INR'?'₹':'$'}${c.amount.toLocaleString('en-US',{minimumFractionDigits:2})}</td></tr>
-<tr><td style="text-align:right;border-bottom:0">TAX (0%)</td><td class="a">${c.cur=='INR'?'₹':'$'}0.00</td></tr>
-<tr><td style="text-align:right">DISCOUNT</td><td class="a">${c.cur=='INR'?'₹':'$'}0.00</td></tr>
 <tr class="tot"><td style="text-align:right">TOTAL AMOUNT</td><td class="a">${c.cur=='INR'?'₹':'$'}${c.amount.toLocaleString('en-US',{minimumFractionDigits:2})}</td></tr></table>
 <p style="font-size:13.5px"><i>Amount in words: as per total above.</i></p>
 <h3 style="font-family:Arial;font-size:13px;letter-spacing:.08em">PAYMENT SCHEDULE</h3>
@@ -181,8 +178,6 @@ ${it.map(x=>`<tr><td>${x[0]}</td><td class="a">$${''}${x[1].toLocaleString('en-U
 <div class="thanks">Thank you</div>
 <div class="cols"><div><b style="font-family:Arial;font-size:12.5px;letter-spacing:.06em">PAYMENT METHOD:</b><br>International Bank Transfer<br>(Details to be provided by Mind Curator Studio)<br><br><span style="font-size:13px">Notes: Domain registration is charged separately at actual cost and registered in the Client's name. Hosting and third-party subscriptions are not included. Additional work outside the approved project scope will be quoted separately. The advance is payable after the Service Agreement is signed.</span></div>
 <div style="text-align:right"><b>MINDCURATOR STUDIO</b><br>themindcuratorstudio@gmail.com<br>www.mindcuratorstudio.com<br><br><span style="font-size:13px">From: Mind Curator Studio<br>Proprietor: Merugu Dinesh Kumar<br>India</span></div></div>
-<p style="font-size:13.5px;margin-top:16px">By signing below, the Client acknowledges receipt of this invoice and agrees to the payment schedule above.</p>
-${sigBlocks(c,'CLIENT ACKNOWLEDGEMENT','MINDCURATOR STUDIO')}
 <div class="foot">MINDCURATOR<br><span style="font-size:11px;letter-spacing:.6em">STUDIO®</span></div></div>`;
 return `<div class="formal docpage"><div class="head"><span>MIND CURATOR STUDIO</span><span>WEB DESIGN & DIGITAL EXPERIENCES</span></div>
 <h1>WEBSITE HANDOVER & ACCEPTANCE</h1><p style="text-align:left">Project completion record</p>
@@ -217,7 +212,7 @@ function publish(){if(mq&&mq.connected&&topic)mq.publish(topic,JSON.stringify(en
 /* ---------- SIGNING (panel opens at the signature line) ---------- */
 let curParty=null,sigMode='type';
 function renderDoc(){const d=ensureDoc(curClient,curDoc);['You','Client'].forEach(p=>{const s=d.sigs[p];if(!s)return;const line=document.getElementById('sig'+p);if(!line)return;line.style.cursor='default';line.querySelector('.sigarea').innerHTML=s.kind=='draw'?`<img src="${s.data}" style="max-height:50px">`:`<span class="sigimg">${esc(s.data)}</span>`;document.getElementById('date'+p).textContent=s.date;document.getElementById('time'+p).textContent=s.time;document.getElementById('dev'+p).textContent=s.device||'—'});
-const both=d.sigs.You&&d.sigs.Client;const btn=document.getElementById('btnExport');if(btn)btn.disabled=!both;
+const both=curDoc=='invoice'||(d.sigs.You&&d.sigs.Client);const btn=document.getElementById('btnExport');if(btn){btn.disabled=!both;if(curDoc=='invoice')btn.textContent='⬇ Export / Print Invoice'}
 if(both&&d.hash){const seal=document.getElementById('seal');seal.className='sealbox';seal.innerHTML='🔒 <b>DOCUMENT EXECUTED</b> — signed by both parties live<br><span style="font-size:12px">SHA-256: '+d.hash.slice(0,32)+'…</span>';const pr=document.getElementById('proof');pr.classList.remove('hidden');pr.innerHTML='<b>Audit trail — who, when, which device</b><div class="hash">'+d.audit.map(a=>esc(a.event)+' — '+esc(a.name)+' ('+esc(a.email)+') · '+a.time+' · Device: '+esc(a.device||'')).join('<br>')+'<br>SHA-256: '+d.hash+'</div>'}}
 function openPanel(p){if(CLIENTMODE&&p!='Client')return;const d=ensureDoc(curClient,curDoc);if(d.sigs[p])return;curParty=p;sigMode='type';['You','Client'].forEach(x=>{const e=document.getElementById('panel'+x);if(e)e.classList.add('hidden')});
 const m=document.getElementById('panel'+p);m.classList.remove('hidden');
