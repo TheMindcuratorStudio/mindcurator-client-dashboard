@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MindCurator — Client Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(160deg,#0b1d3a,#12294f 55%,#0a1526);color:#e8edf5;min-height:100vh}
+header{padding:20px;text-align:center}header .brand{letter-spacing:.35em;font-size:12px;color:#c9a86a}header h1{margin:6px 0 2px;font-size:23px}header p{margin:0;font-size:13px;opacity:.75}
+main{max-width:1020px;margin:0 auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(201,168,106,.35);border-radius:12px;padding:14px;text-align:center}.stat b{font-size:22px;display:block;color:#c9a86a}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;margin-bottom:14px}
+.clientrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.09)}.clientrow:last-child{border:0}
+button{cursor:pointer;border:1px solid #c9a86a;background:transparent;color:#e8edf5;border-radius:9px;padding:9px 15px;font-size:14px}
+button.gold{background:#c9a86a;color:#0b1d3a;border-color:#c9a86a;font-weight:700}button:disabled{opacity:.35;cursor:not-allowed}
+input,textarea{width:100%;padding:9px;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:rgba(255,255,255,.06);color:#fff;font-size:14px;margin:4px 0 10px}
+.docgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(max-width:700px){.docgrid{grid-template-columns:1fr}}
+.doccard{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:16px}
+.doccard h3{margin:0 0 4px}.pill{font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.12)}.pill.done{background:#14532d;color:#bbf7d0}.pill.part{background:#713f12;color:#fde68a}
+.bar{height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#c9a86a}
+.a4{background:#fdfcf9;color:#1a1a1a;border-radius:4px;padding:48px 50px;box-shadow:0 18px 50px rgba(0,0,0,.45);font-family:Georgia,serif;line-height:1.7;font-size:14.5px;margin-top:14px}
+@media(max-width:640px){.a4{padding:28px 18px}}
+.a4 h1{font-size:20px;text-align:center;letter-spacing:.1em;margin:0}.a4 h3{margin:18px 0 2px;font-size:14.5px}.a4 p{margin:5px 0;text-align:justify}.rule{border-top:3px double #1a1a1a;margin:10px 0 16px}
+.a4 table{width:100%;border-collapse:collapse;margin:10px 0}.a4 td,.a4 th{border:1px solid #bbb;padding:7px;text-align:left}.a4 input{width:auto;border:0;border-bottom:1px solid #999;background:transparent;color:#1a1a1a;font-family:inherit;margin:0;padding:1px 4px}
+.a4 input.num{width:110px;text-align:right}
+.sigblocks{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:30px}@media(max-width:640px){.sigblocks{grid-template-columns:1fr}}
+.sigline{border-bottom:1.5px solid #1a1a1a;min-height:56px;display:flex;align-items:flex-end;padding:4px 2px;cursor:pointer}.sigline.done{cursor:default}
+.sigimg{font-family:"Brush Script MT","Segoe Script",cursive;font-size:29px;line-height:1}.sigcap{font-size:12.5px;margin-top:6px}
+.signpanel{background:#fff7ed;border:2px solid #c9a86a;border-radius:10px;padding:15px;margin-top:12px;font-family:system-ui}.signpanel input{width:100%;background:#fff;color:#1a1a1a;border:1px solid #ccc}.signpanel button{color:#1a1a1a;border-color:#bbb}.signpanel button.gold{color:#0b1d3a}
+canvas#pad{border:1px solid #ccc;border-radius:8px;width:100%;height:165px;touch-action:none;background:#fff}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button.on{background:#0b1d3a;color:#fff}
+.sealbox{border:2px solid #14532d;color:#14532d;border-radius:8px;padding:11px;text-align:center;font-family:system-ui;font-size:13.5px;margin-top:20px;background:#f0fdf4}
+.hash{font-family:monospace;font-size:11px;word-break:break-all;background:rgba(255,255,255,.07);padding:10px;border-radius:8px}
+.hidden{display:none}small{opacity:.75}
+@media print{body{background:#fff}header,.noprint,.signpanel,.noexp{display:none!important}main{padding:0}.a4{box-shadow:none;padding:10px}}
+</style></head><body>
+<header><div class="brand">MindCurator Studio</div><h1>Client Dashboard</h1><p>Every client. Four documents. Live signing. One place.</p></header>
+<main>
+<div id="dashView"></div>
+<div id="clientView" class="hidden"></div>
+<div id="docView" class="hidden"></div>
+</main>
+<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
+<script>
+const KEY='mc_dash_v1';
+const DOCTYPES=[
+ {id:'initial',n:'1 · Initial Document',t:'Project Brief & Proposal Acceptance',desc:'Scope, pages, goals and timeline — client confirms before work begins.'},
+ {id:'agreement',n:'2 · Agreement Document',t:'Service Agreement',desc:'The formal contract — payment, IP, terms — signed by both parties.'},
+ {id:'invoice',n:'3 · Invoice Document',t:'Tax Invoice',desc:'Itemised invoice, 50/50 payment — client signs acknowledgement.'},
+ {id:'handover',n:'4 · Handover Document',t:'Delivery & Handover Certificate',desc:'Everything delivered and handed over — client signs acceptance.'}];
+let DB=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!DB){DB={clients:[
+ {id:'c1',name:'Café Aroma',biz:'Café Aroma, Hyderabad',email:'',phone:'',project:'Business Website — 5 pages',amount:15000,docs:{}},
+ {id:'c2',name:'Lotus Yoga',biz:'Lotus Yoga Studio',email:'',phone:'',project:'Studio Website — 6 pages',amount:15000,docs:{}}]};saveDB()}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(DB))}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function docState(c,dt){const d=c.docs[dt];if(!d||!d.sigs)return 'Not started';if(d.sigs.You&&d.sigs.Client)return 'Signed ✓';if(d.sigs.You||d.sigs.Client)return 'Partially signed';return 'Not started'}
+function progress(c){return DOCTYPES.filter(x=>docState(c,x.id)=='Signed ✓').length}
+let curClient=null,curDoc=null,mq=null,topic=null;
+function deviceStr(){const ua=navigator.userAgent;const t=/Android/i.test(ua)?'Android phone':/iPhone/i.test(ua)?'iPhone':/iPad/i.test(ua)?'iPad':/Windows/i.test(ua)?'Windows PC':/Mac/i.test(ua)?'Mac':'Device';const b=/Edg\//.test(ua)?'Edge':/Chrome/i.test(ua)?'Chrome':/Firefox/i.test(ua)?'Firefox':/Safari/i.test(ua)?'Safari':'Browser';return t+' · '+b}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* ---------- DASHBOARD ---------- */
+function renderDash(){hideAll();const v=document.getElementById('dashView');v.classList.remove('hidden');
+const totalDocs=DB.clients.length*4,signed=DB.clients.reduce((a,c)=>a+progress(c),0);
+v.innerHTML=`<div class="stats"><div class="stat"><b>${DB.clients.length}</b>Clients</div><div class="stat"><b>${totalDocs}</b>Documents</div><div class="stat"><b>${signed}</b>Fully Signed</div><div class="stat"><b>${totalDocs-signed}</b>Pending</div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Clients</b><button class="gold" onclick="addClient()">+ Add Client</button></div>
+${DB.clients.map(c=>`<div class="clientrow"><div><b>${esc(c.name)}</b><br><small>${esc(c.project)} · ₹${Number(c.amount).toLocaleString('en-IN')}</small><div class="bar" style="margin-top:6px;width:220px"><i style="width:${progress(c)*25}%"></i></div></div><div style="display:flex;gap:8px;align-items:center"><span class="pill ${progress(c)==4?'done':''}">${progress(c)} / 4 documents signed</span><button onclick="openClient('${c.id}')">Open Client →</button></div></div>`).join('')}</div>
+<div class="card"><b>The 4-document flow (per client)</b><p style="line-height:1.9;margin:6px 0">1️⃣ <b>Initial</b> — brief & scope confirmed &nbsp;→&nbsp; 2️⃣ <b>Agreement</b> — contract signed live &nbsp;→&nbsp; 3️⃣ <b>Invoice</b> — bill acknowledged &nbsp;→&nbsp; 4️⃣ <b>Handover</b> — delivery accepted. Each document: owner + client sign live, device & time recorded, export unlocks after both sign.</p></div>`}
+function addClient(){const name=prompt('Client name');if(!name)return;const biz=prompt('Business name','')||'';const project=prompt('Project (e.g. Business Website — 5 pages)','Website')||'Website';const amount=Number(prompt('Project amount ₹','15000'))||0;DB.clients.push({id:'c'+Date.now(),name,biz,email:'',phone:'',project,amount,docs:{}});saveDB();renderDash()}
+function hideAll(){['dashView','clientView','docView'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
+/* ---------- CLIENT ---------- */
+function openClient(id){curClient=DB.clients.find(c=>c.id===id);hideAll();const v=document.getElementById('clientView');v.classList.remove('hidden');
+v.innerHTML=`<button class="noprint" onclick="renderDash()">← All Clients</button>
+<div class="card" style="margin-top:12px"><b style="font-size:18px">${esc(curClient.name)}</b><br><small>${esc(curClient.biz)} · ${esc(curClient.project)} · ₹${Number(curClient.amount).toLocaleString('en-IN')}</small><div class="bar" style="margin-top:8px"><i style="width:${progress(curClient)*25}%"></i></div><small>${progress(curClient)} of 4 documents fully signed</small></div>
+<div class="docgrid">${DOCTYPES.map(d=>{const st=docState(curClient,d.id);return `<div class="doccard"><h3>${d.n}</h3><small>${d.desc}</small><div style="margin:12px 0"><span class="pill ${st=='Signed ✓'?'done':st=='Partially signed'?'part':''}">${st}</span></div><button class="gold" onclick="openDoc('${d.id}')">Open & Sign →</button></div>`}).join('')}</div>`}
+/* ---------- DOCUMENTS ---------- */
+function docBody(c,dt){const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});const adv=Math.round(c.amount/2),bal=c.amount-adv;
+if(dt=='initial')return `<h1>PROJECT BRIEF & PROPOSAL ACCEPTANCE</h1><div class="rule"></div><p class="small" style="text-align:center">MindCurator Studio · Initial Document · ${today}</p>
+<p><b>Client:</b> ${esc(c.name)} — ${esc(c.biz)}</p><p><b>Project:</b> ${esc(c.project)}</p>
+<h3>What we understood</h3><p>The Client requires a professional website for their business to present their services, build trust with visitors, and receive enquiries on WhatsApp and phone. The website will be designed to a premium standard, mobile-first, and matched to the Client's brand.</p>
+<h3>Scope included</h3><p>Design and development of the project named above · Mobile-responsive pages · Enquiry buttons (WhatsApp / call) · Basic SEO setup · Go-live on the Client's domain.</p>
+<h3>Not included</h3><p>Content writing beyond the material the Client provides, paid stock media, third-party subscriptions, and features not listed in the scope above.</p>
+<h3>Estimated timeline & price</h3><p>Delivery as per the schedule shared with the Client, starting after advance payment and receipt of content. Total project price: <b>₹${Number(c.amount).toLocaleString('en-IN')}</b>, payable 50% advance and 50% on completion.</p>
+<p>By signing below, the Client confirms this brief is correct and accepts the proposal. The detailed terms are in the Service Agreement (Document 2).</p>`;
+if(dt=='agreement')return `<h1>SERVICE AGREEMENT</h1><div class="rule"></div>
+<p>This Service Agreement (the “Agreement”) is made on ${today}, <b>BY AND BETWEEN</b> MindCurator Studio, Hyderabad (the “Service Provider” / “Owner”) <b>AND</b> ${esc(c.name)}, ${esc(c.biz)} (the “Client”). The Parties agree as follows:</p>
+<h3>1. Services</h3><p>The Service Provider shall design and develop: ${esc(c.project)}, as recorded in the Initial Document and accepted quotation.</p>
+<h3>2. Fees & Payment</h3><p>Total fee ₹${Number(c.amount).toLocaleString('en-IN')} — 50% advance (₹${adv.toLocaleString('en-IN')}) before work begins, balance 50% (₹${bal.toLocaleString('en-IN')}) on completion, before transfer and go-live.</p>
+<h3>3. Revisions</h3><p>Two rounds of revisions are included. Additional work is quoted and agreed in writing before it begins.</p>
+<h3>4. Client Obligations</h3><p>The Client shall provide content and feedback on time and confirms rights to all material provided. Timelines depend on this.</p>
+<h3>5. Ownership</h3><p>On full payment, ownership of the completed website transfers to the Client. Until then, work remains the Service Provider's property. The Service Provider may show the work in its portfolio.</p>
+<h3>6. Confidentiality</h3><p>Each Party shall keep the other's non-public information confidential.</p>
+<h3>7. Support</h3><p>Defect-fix support for 7 days from delivery. Enhancements after that are chargeable.</p>
+<h3>8. Termination</h3><p>Either Party may terminate in writing. If the Client terminates after work begins, the advance applies to work completed and is not refundable.</p>
+<h3>9. Liability & Law</h3><p>Neither Party is liable for indirect or consequential loss; the Service Provider's total liability is capped at fees paid. Governed by the laws of India; courts at Hyderabad have jurisdiction.</p>
+<h3>10. Electronic Signature</h3><p>Electronic signatures on this document are valid and binding under the Information Technology Act, 2000 (Section 3A).</p>
+<p><b>IN WITNESS WHEREOF</b>, the Parties sign this Agreement in the live session recorded below.</p>`;
+if(dt=='invoice')return `<h1>TAX INVOICE</h1><div class="rule"></div>
+<p><b>From:</b> MindCurator Studio, Hyderabad<br><b>Billed to:</b> ${esc(c.name)} — ${esc(c.biz)}<br><b>Date:</b> ${today} · <b>Invoice No:</b> MC-INV-${c.id.toUpperCase()}</p>
+<table><tr><th>Description</th><th style="text-align:right">Amount (₹)</th></tr>
+<tr><td>${esc(c.project)} — advance payment (50%)</td><td style="text-align:right">${adv.toLocaleString('en-IN')}</td></tr>
+<tr><td>Balance payable on completion (50%)</td><td style="text-align:right">${bal.toLocaleString('en-IN')}</td></tr>
+<tr><td><b>Total Project Value</b></td><td style="text-align:right"><b>${Number(c.amount).toLocaleString('en-IN')}</b></td></tr></table>
+<p>Payment terms: advance before work begins; balance on completion before transfer / go-live. By signing below, the Client acknowledges receipt of this invoice and agrees to the payment terms.</p>`;
+return `<h1>DELIVERY & HANDOVER CERTIFICATE</h1><div class="rule"></div><p class="small" style="text-align:center">MindCurator Studio · Handover Document · ${today}</p>
+<p><b>Client:</b> ${esc(c.name)} — ${esc(c.biz)}<br><b>Project:</b> ${esc(c.project)}</p>
+<h3>Delivered & handed over</h3><p>✓ Website completed and made live as per the agreed scope<br>✓ All pages checked on desktop and mobile<br>✓ Enquiry routes (WhatsApp / call) tested<br>✓ Login / access details handed to the Client through a secure channel<br>✓ Project files and final bill copy provided to the Client</p>
+<h3>Support</h3><p>Free defect-fix support runs for 7 days from today for the work as delivered. New changes and features after handover are quoted separately.</p>
+<p>By signing below, the Client confirms the project has been delivered and handed over as described, and accepts it.</p>`}
+function ensureDoc(c,dt){if(!c.docs[dt])c.docs[dt]={sigs:{},audit:[],hash:''};return c.docs[dt]}
+function openDoc(dt){curDoc=dt;const c=curClient,d=ensureDoc(c,dt);hideAll();const v=document.getElementById('docView');v.classList.remove('hidden');
+const meta=DOCTYPES.find(x=>x.id===dt);
+v.innerHTML=`<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button onclick="openClient('${c.id}')">← ${esc(c.name)}</button><span class="pill" id="netStat">connecting live…</span><span class="pill">Session: <span id="sessTxt"></span></span><span style="font-size:13px">Share link for client: <span class="hash" id="shareLink"></span></span></div>
+<div class="a4" id="doc">${docBody(c,dt)}
+<div class="sigblocks">
+<div><div class="sigline" id="sigYou" onclick="openPanel('You')"><span class="sigarea"><span style="font-size:12.5px;color:#666">✍️ Tap to sign — Owner</span></span></div><div class="sigcap"><b>MindCurator Studio (Owner)</b><br>Date: <span id="dateYou">—</span> · Time: <span id="timeYou">—</span><br>Device: <span id="devYou">—</span></div><div id="panelYou" class="hidden noprint"></div></div>
+<div><div class="sigline" id="sigClient" onclick="openPanel('Client')"><span class="sigarea"><span style="font-size:12.5px;color:#666">✍️ Tap to sign — Client</span></span></div><div class="sigcap"><b>${esc(c.name)} (Client)</b><br>Date: <span id="dateClient">—</span> · Time: <span id="timeClient">—</span><br>Device: <span id="devClient">—</span></div><div id="panelClient" class="hidden noprint"></div></div>
+</div><div id="seal" class="hidden"></div></div>
+<div class="noprint" style="display:flex;gap:10px;justify-content:center;margin:16px 0"><button class="gold" id="btnExport" disabled onclick="closePanels();window.print()">⬇ Export / Print Signed Document</button></div>
+<div id="proof" class="hidden"></div>`;
+const code=c.id+'-'+dt;document.getElementById('sessTxt').textContent=code.toUpperCase();document.getElementById('shareLink').textContent=location.origin+location.pathname+'?c='+c.id+'&d='+dt;
+connectLive(code);renderDoc()}
+/* ---------- LIVE SYNC ---------- */
+function connectLive(code){topic='mc/dash/'+code;if(mq){try{mq.end(true)}catch(e){} mq=null}
+try{mq=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'mcd-'+code+'-'+Math.random().toString(36).slice(2,8),clean:true,reconnectPeriod:3000});
+mq.on('connect',()=>{mq.subscribe(topic);const el=document.getElementById('netStat');if(el)el.textContent='🟢 Live — connected';publish()});
+mq.on('message',(t,payload)=>{try{const inc=JSON.parse(payload.toString());const d=ensureDoc(curClient,curDoc);let ch=false;['You','Client'].forEach(k=>{if(inc.sigs&&inc.sigs[k]&&!d.sigs[k]){d.sigs[k]=inc.sigs[k];ch=true}});if(inc.audit&&inc.audit.length>d.audit.length){d.audit=inc.audit;ch=true}if(inc.hash&&!d.hash){d.hash=inc.hash;ch=true}if(ch){saveDB();renderDoc()}}catch(e){}})}catch(e){}}
+function publish(){if(mq&&mq.connected&&topic)mq.publish(topic,JSON.stringify(ensureDoc(curClient,curDoc)),{retain:true})}
+/* ---------- SIGNING ---------- */
+let curParty=null,sigMode='type';
+function renderDoc(){const d=ensureDoc(curClient,curDoc);['You','Client'].forEach(p=>{const s=d.sigs[p];if(!s)return;const line=document.getElementById('sig'+p);line.classList.add('done');line.querySelector('.sigarea').innerHTML=s.kind=='draw'?`<img src="${s.data}" style="max-height:50px">`:`<span class="sigimg">${esc(s.data)}</span>`;document.getElementById('date'+p).textContent=s.date;document.getElementById('time'+p).textContent=s.time;document.getElementById('dev'+p).textContent=s.device||'—'});
+const both=d.sigs.You&&d.sigs.Client;document.getElementById('btnExport').disabled=!both;
+if(both&&d.hash){const seal=document.getElementById('seal');seal.className='sealbox';seal.innerHTML='🔒 <b>DOCUMENT EXECUTED</b> — signed by both parties live<br><span style="font-size:12px">SHA-256: '+d.hash.slice(0,32)+'…</span>';const pr=document.getElementById('proof');pr.classList.remove('hidden');pr.innerHTML='<b>Audit trail — who, when, which device</b><div class="hash">'+d.audit.map(a=>esc(a.event)+' — '+esc(a.name)+' ('+esc(a.email)+') · '+a.time+' · Device: '+esc(a.device||'')).join('<br>')+'<br>SHA-256: '+d.hash+'</div>'}}
+function openPanel(p){const d=ensureDoc(curClient,curDoc);if(d.sigs[p])return;curParty=p;sigMode='type';['You','Client'].forEach(x=>document.getElementById('panel'+x).classList.add('hidden'));
+const m=document.getElementById('panel'+p);m.classList.remove('hidden');
+m.innerHTML=`<div class="signpanel"><b>Sign — ${p=='You'?'Owner':'Client'}</b>
+<label style="display:block;margin-top:8px;font-size:13px">Full name</label><input id="sg_name" value="${p=='You'?'Merugu Dinesh Kumar':esc(curClient.name)}">
+<label style="font-size:13px">Email</label><input id="sg_email" value="${p=='Client'?esc(curClient.email):''}" placeholder="signer@email.com">
+<div class="tabs"><button id="tabType" class="on" onclick="setMode('type')">Type</button><button id="tabDraw" onclick="setMode('draw')">Draw</button></div>
+<div id="typeBox"><input id="sg_typed" placeholder="Your name" style="font-family:'Brush Script MT','Segoe Script',cursive;font-size:25px"></div>
+<div id="drawBox" class="hidden"><canvas id="pad" width="430" height="165"></canvas><button onclick="clearPad()">Clear</button></div>
+<div style="display:flex;gap:10px;margin-top:12px"><button class="gold" onclick="doSign()">Sign Now</button><button onclick="closePanels()">Cancel</button></div></div>`;
+m.scrollIntoView({behavior:'smooth',block:'center'});initPad()}
+function setMode(m){sigMode=m;document.getElementById('tabType').classList.toggle('on',m=='type');document.getElementById('tabDraw').classList.toggle('on',m=='draw');document.getElementById('typeBox').classList.toggle('hidden',m!='type');document.getElementById('drawBox').classList.toggle('hidden',m!='draw');if(m=='draw')initPad()}
+function closePanels(){['You','Client'].forEach(x=>{const e=document.getElementById('panel'+x);if(e)e.classList.add('hidden')})}
+let drawing=false;function initPad(){const c=document.getElementById('pad');if(!c)return;const x=c.getContext('2d');x.lineWidth=2.5;x.lineCap='round';const pos=ev=>{const r=c.getBoundingClientRect();const q=ev.touches?ev.touches[0]:ev;return{x:(q.clientX-r.left)*(c.width/r.width),y:(q.clientY-r.top)*(c.height/r.height)}};c.onmousedown=c.ontouchstart=ev=>{drawing=true;const q=pos(ev);x.beginPath();x.moveTo(q.x,q.y)};c.onmousemove=c.ontouchmove=ev=>{if(!drawing)return;const q=pos(ev);x.lineTo(q.x,q.y);x.stroke()};c.onmouseup=c.ontouchend=()=>drawing=false}
+function clearPad(){const c=document.getElementById('pad');c.getContext('2d').clearRect(0,0,c.width,c.height)}
+async function doSign(){const name=document.getElementById('sg_name').value.trim();const email=document.getElementById('sg_email').value.trim();if(!name)return alert('Enter full name');
+let data,kind;if(sigMode=='type'){data=document.getElementById('sg_typed').value.trim()||name;kind='type'}else{data=document.getElementById('pad').toDataURL();kind='draw'}
+const now=new Date(),d=ensureDoc(curClient,curDoc);d.sigs[curParty]={kind,data,by:name,device:deviceStr(),date:now.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
+d.audit.push({event:'Signed live ('+kind+') as '+curParty,name,email,device:deviceStr(),time:now.toLocaleString('en-IN')});
+if(d.sigs.You&&d.sigs.Client)d.hash=await sha(document.getElementById('doc').innerText+JSON.stringify(d.sigs));
+saveDB();publish();closePanels();renderDoc()}
+/* deep link: ?c=client&d=doc opens that document (client phone) */
+const qp=new URLSearchParams(location.search);const qc=qp.get('c'),qd=qp.get('d');
+if(qc&&qd&&DB.clients.find(c=>c.id===qc)){curClient=DB.clients.find(c=>c.id===qc);openDoc(qd)}else renderDash();
+</script></body></html>
