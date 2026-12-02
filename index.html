@@ -202,12 +202,12 @@ ${sigBlocks(c,'CLIENT','MIND CURATOR STUDIO')}
 /* ---------- OPEN DOC + LIVE ---------- */
 function ensureDoc(c,dt){if(!c.docs)c.docs={};if(!c.docs[dt])c.docs[dt]={sigs:{},audit:[],hash:''};return c.docs[dt]}
 function openDoc(dt){curDoc=dt;const c=curClient,d=ensureDoc(c,dt);hideAll();const v=document.getElementById('docView');v.classList.remove('hidden');
-v.innerHTML=`<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button onclick="openClient('${c.id}')">← ${esc(c.name)}</button><span class="pill" id="netStat">connecting live…</span><span style="font-size:13px">Client signing link: <span class="hash" id="shareLink"></span></span></div>
+v.innerHTML=CLIENTMODE?`<div class="noprint" style="display:flex;gap:8px;align-items:center"><span class="pill" id="netStat">connecting live…</span><span style="font-size:13px">Please read, sign below, and download your copy once both parties have signed.</span></div>`:`<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button onclick="openClient('${c.id}')">← ${esc(c.name)}</button><span class="pill" id="netStat">connecting live…</span><span style="font-size:13px">Client signing link: <span class="hash" id="shareLink"></span></span></div>`+`
 <div id="docwrap">${docBody(c,dt)}</div>
 <div id="seal" class="hidden"></div>
 <div class="noprint" style="display:flex;gap:10px;justify-content:center;margin:16px 0"><button class="main" id="btnExport" disabled onclick="closePanels();window.print()">⬇ Export PDF — unlocks after both sign</button></div>
 <div id="proof" class="hidden card"></div>`;
-document.getElementById('shareLink').textContent=location.origin+location.pathname+'?c='+c.id+'&d='+dt;
+const sl=document.getElementById('shareLink');if(sl)sl.textContent=location.origin+location.pathname+'?c='+c.id+'&d='+dt;
 connectLive(c.id+'-'+dt);renderDoc()}
 function connectLive(code){topic='mc/dash/'+code;if(mq){try{mq.end(true)}catch(e){} mq=null}
 try{mq=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'mcd-'+code+'-'+Math.random().toString(36).slice(2,8),clean:true,reconnectPeriod:3000});
@@ -219,7 +219,7 @@ let curParty=null,sigMode='type';
 function renderDoc(){const d=ensureDoc(curClient,curDoc);['You','Client'].forEach(p=>{const s=d.sigs[p];if(!s)return;const line=document.getElementById('sig'+p);if(!line)return;line.style.cursor='default';line.querySelector('.sigarea').innerHTML=s.kind=='draw'?`<img src="${s.data}" style="max-height:50px">`:`<span class="sigimg">${esc(s.data)}</span>`;document.getElementById('date'+p).textContent=s.date;document.getElementById('time'+p).textContent=s.time;document.getElementById('dev'+p).textContent=s.device||'—'});
 const both=d.sigs.You&&d.sigs.Client;const btn=document.getElementById('btnExport');if(btn)btn.disabled=!both;
 if(both&&d.hash){const seal=document.getElementById('seal');seal.className='sealbox';seal.innerHTML='🔒 <b>DOCUMENT EXECUTED</b> — signed by both parties live<br><span style="font-size:12px">SHA-256: '+d.hash.slice(0,32)+'…</span>';const pr=document.getElementById('proof');pr.classList.remove('hidden');pr.innerHTML='<b>Audit trail — who, when, which device</b><div class="hash">'+d.audit.map(a=>esc(a.event)+' — '+esc(a.name)+' ('+esc(a.email)+') · '+a.time+' · Device: '+esc(a.device||'')).join('<br>')+'<br>SHA-256: '+d.hash+'</div>'}}
-function openPanel(p){const d=ensureDoc(curClient,curDoc);if(d.sigs[p])return;curParty=p;sigMode='type';['You','Client'].forEach(x=>{const e=document.getElementById('panel'+x);if(e)e.classList.add('hidden')});
+function openPanel(p){if(CLIENTMODE&&p!='Client')return;const d=ensureDoc(curClient,curDoc);if(d.sigs[p])return;curParty=p;sigMode='type';['You','Client'].forEach(x=>{const e=document.getElementById('panel'+x);if(e)e.classList.add('hidden')});
 const m=document.getElementById('panel'+p);m.classList.remove('hidden');
 m.innerHTML=`<div class="signpanel"><b>Sign — ${p=='You'?'MindCurator Studio':'Client'}</b>
 <label style="display:block;margin-top:8px;font-size:13px">Full name</label><input id="sg_name" value="${p=='You'?'Merugu Dinesh Kumar':esc(curClient.name)}">
@@ -239,6 +239,6 @@ const now=new Date(),d=ensureDoc(curClient,curDoc);d.sigs[curParty]={kind,data,b
 d.audit.push({event:'Signed live ('+kind+') as '+curParty,name,email,device:deviceStr(),time:now.toLocaleString('en-IN')});
 if(d.sigs.You&&d.sigs.Client)d.hash=await sha(document.getElementById('docwrap').innerText+JSON.stringify(d.sigs));
 saveDB();publish();closePanels();renderDoc()}
-const qp=new URLSearchParams(location.search);const qc=qp.get('c'),qd=qp.get('d');
-if(qc&&qd&&DB.clients.find(c=>c.id===qc)){curClient=DB.clients.find(c=>c.id===qc);openDoc(qd)}else renderDash();
+const qp=new URLSearchParams(location.search);const qc=qp.get('c'),qd=qp.get('d');const CLIENTMODE=!!(qc&&qd);
+if(qc&&qd&&DB.clients.find(c=>c.id===qc)){document.querySelector('header').style.display='none';curClient=DB.clients.find(c=>c.id===qc);openDoc(qd)}else renderDash();
 </script></body></html>
